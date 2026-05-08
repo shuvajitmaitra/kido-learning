@@ -1,6 +1,7 @@
-import React, { useEffect, useMemo, useRef } from "react";
-import { Animated, Dimensions, Easing, PanResponder, StyleSheet, Text, View } from "react-native";
+import React, { useEffect, useMemo, useRef, useState } from "react";
+import { Animated, Dimensions, Easing, PanResponder, Pressable, StyleSheet, Text, View } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
+import * as Speech from "expo-speech";
 
 import { Fruit } from "../types/fruit";
 import StatBox from "./StatBox";
@@ -26,6 +27,7 @@ export default function FruitCard({ canGoBack, canGoNext, direction, fruit, imag
   const imageOpacity = useRef(new Animated.Value(0)).current;
   const dragX = useRef(new Animated.Value(0)).current;
   const isTransitioning = useRef(false);
+  const [isSpeaking, setIsSpeaking] = useState(false);
 
   const resetCardPosition = () => {
     Animated.parallel([
@@ -44,6 +46,23 @@ export default function FruitCard({ canGoBack, canGoNext, direction, fruit, imag
         useNativeDriver: true,
       }),
     ]).start();
+  };
+
+  const speakFruitName = async () => {
+    if (isSpeaking) {
+      await Speech.stop();
+      setIsSpeaking(false);
+      return;
+    }
+    setIsSpeaking(true);
+    Speech.speak(fruit.name, {
+      language: "en",
+      pitch: 1.0,
+      rate: 0.85,
+      onDone: () => setIsSpeaking(false),
+      onStopped: () => setIsSpeaking(false),
+      onError: () => setIsSpeaking(false),
+    });
   };
 
   const completeSwipe = (swipeDirection: 1 | -1) => {
@@ -95,7 +114,8 @@ export default function FruitCard({ canGoBack, canGoNext, direction, fruit, imag
   const panResponder = useMemo(
     () =>
       PanResponder.create({
-        onMoveShouldSetPanResponder: (_, gestureState) => Math.abs(gestureState.dx) > 8 && Math.abs(gestureState.dx) > Math.abs(gestureState.dy),
+        onMoveShouldSetPanResponder: (_, gestureState) =>
+          Math.abs(gestureState.dx) > 8 && Math.abs(gestureState.dx) > Math.abs(gestureState.dy),
         onPanResponderGrant: () => {
           dragX.stopAnimation();
           cardScale.stopAnimation();
@@ -137,7 +157,7 @@ export default function FruitCard({ canGoBack, canGoNext, direction, fruit, imag
           }
         },
       }),
-    [canGoBack, canGoNext]
+    [canGoBack, canGoNext],
   );
 
   useEffect(() => {
@@ -217,7 +237,10 @@ export default function FruitCard({ canGoBack, canGoNext, direction, fruit, imag
         <Animated.Image source={{ uri: image }} style={[styles.image, { opacity: imageOpacity }]} />
         <LinearGradient colors={["transparent", "rgba(38, 25, 20, 0.82)"]} style={styles.gradient} />
         <Animated.View pointerEvents="none" style={[styles.swipeOverlay, { opacity: imageOverlayOpacity }]} />
-        <Animated.View pointerEvents="none" style={[styles.swipeStamp, styles.nextStamp, { opacity: nextStampOpacity, transform: [{ rotate: "-10deg" }] }]}>
+        <Animated.View
+          pointerEvents="none"
+          style={[styles.swipeStamp, styles.nextStamp, { opacity: nextStampOpacity, transform: [{ rotate: "-10deg" }] }]}
+        >
           <Text style={[styles.swipeStampText, styles.nextStampText]}>NEXT</Text>
         </Animated.View>
         <Animated.View
@@ -239,15 +262,13 @@ export default function FruitCard({ canGoBack, canGoNext, direction, fruit, imag
           </View>
           <Text style={styles.sectionTitle}>Nutrition Snapshot</Text>
         </View>
-
+        <Pressable style={styles.playButton} onPress={speakFruitName}>
+          <Text style={styles.playButtonLabel}>{isSpeaking ? "Stop" : "Play"}</Text>
+        </Pressable>
         <View style={styles.statsRow}>
           <StatBox label="Calories" value={`${fruit.nutritions.calories} kcal`} icon="🔥" />
           <StatBox label="Carbs" value={`${fruit.nutritions.carbohydrates}g`} icon="🌾" />
           <StatBox label="Sugar" value={`${fruit.nutritions.sugar}g`} icon="🍭" />
-        </View>
-
-        <View style={styles.footerNote}>
-          <Text style={styles.footerNoteText}>Tap through the deck to compare fruit energy and sweetness levels.</Text>
         </View>
       </View>
     </Animated.View>
@@ -308,8 +329,33 @@ const styles = StyleSheet.create({
     borderRadius: 999,
   },
   imageBadgeText: { fontSize: 12, fontWeight: "800", color: "#7F5539", textTransform: "uppercase", letterSpacing: 1 },
-  fruitName: { color: "#FFF8E8", fontSize: 42, fontWeight: "900", padding: 24, letterSpacing: 1.5 },
-  infoSection: { flex: 1, paddingHorizontal: 22, paddingTop: 22, paddingBottom: 20 },
+  fruitName: {
+    color: "#FFF8E8",
+    fontSize: 42,
+    fontWeight: "900",
+    paddingHorizontal: 24,
+    paddingTop: 24,
+    paddingBottom: 8,
+    letterSpacing: 1.5,
+  },
+  playButton: {
+    flexDirection: "row",
+    alignItems: "center",
+    alignSelf: "center",
+    backgroundColor: "#F4A261",
+    paddingHorizontal: 20,
+    paddingVertical: 12,
+    borderRadius: 30,
+    marginBottom: 16,
+    shadowColor: "#7F5539",
+    shadowOpacity: 0.3,
+    shadowRadius: 8,
+    elevation: 6,
+    gap: 8,
+  },
+  playButtonIcon: { fontSize: 22 },
+  playButtonLabel: { color: "#FFF8E8", fontSize: 16, fontWeight: "800", letterSpacing: 0.5 },
+  infoSection: { flex: 1, paddingHorizontal: 22, paddingTop: 8, paddingBottom: 20 },
   infoHeader: { marginBottom: 18 },
   familyPill: {
     alignSelf: "flex-start",
