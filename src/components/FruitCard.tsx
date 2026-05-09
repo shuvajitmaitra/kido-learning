@@ -287,7 +287,7 @@ const styles = StyleSheet.create({
     elevation: 14,
     overflow: "hidden",
   },
-  imageWrapper: { width: "100%", height: 360, justifyContent: "flex-end", backgroundColor: "#EADFD0" },
+  imageWrapper: { width: "100%", height: 300, justifyContent: "flex-end", backgroundColor: "#EADFD0" },
   image: { ...StyleSheet.absoluteFillObject },
   gradient: { ...StyleSheet.absoluteFillObject },
   swipeOverlay: {
