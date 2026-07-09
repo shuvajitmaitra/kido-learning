@@ -3,10 +3,10 @@ import { ActivityIndicator, StatusBar, StyleSheet, Text, View } from "react-nati
 import { LinearGradient } from "expo-linear-gradient";
 import { SafeAreaView } from "react-native-safe-area-context";
 
-import FruitCard from "../components/FruitCard";
-import FruitHeader from "../components/FruitHeader";
-import FruitNavigation from "../components/FruitNavigation";
-import useFruitExplorer from "../hooks/useFruitExplorer";
+import FruitCard from "@/components/FruitCard";
+import FruitHeader from "@/components/FruitHeader";
+import FruitNavigation from "@/components/FruitNavigation";
+import useFruitExplorer from "@/hooks/useFruitExplorer";
 
 export default function FruitExplorerScreen() {
   const { currentFruit, direction, error, fruits, goToNext, goToPrevious, image, index, loading } = useFruitExplorer();

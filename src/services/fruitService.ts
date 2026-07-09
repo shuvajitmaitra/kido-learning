@@ -1,4 +1,4 @@
-import { Fruit } from "../types/fruit";
+import { Fruit } from "@/types/fruit";
 
 const FRUITS_API_URL = "https://www.fruityvice.com/api/fruit/all";
 const PIXABAY_API_KEY = "55767318-c6c90fcecadd8c3a04d157f43";

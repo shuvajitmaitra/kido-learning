@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
 import { Image } from "react-native";
 
-import { fetchFruitImage, fetchFruits } from "../services/fruitService";
-import { Fruit } from "../types/fruit";
+import { fetchFruitImage, fetchFruits } from "@/services/fruitService";
+import { Fruit } from "@/types/fruit";
 
 export default function useFruitExplorer() {
   const [fruits, setFruits] = useState<Fruit[]>([]);

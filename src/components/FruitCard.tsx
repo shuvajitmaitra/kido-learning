@@ -2,8 +2,8 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Animated, Dimensions, Easing, PanResponder, Pressable, StyleSheet, Text, View } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import * as Speech from "expo-speech";
+import { Fruit } from "@/types/fruit";
 
-import { Fruit } from "../types/fruit";
 import StatBox from "./StatBox";
 
 const { width: screenWidth } = Dimensions.get("window");
